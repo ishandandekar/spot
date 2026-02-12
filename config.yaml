@@ -1,0 +1,124 @@
+# SPOT Configuration
+# Target region: Morocco
+
+region:
+  name: "Morocco"
+  bounds:
+    min_lon: -13.0  # Western boundary
+    max_lon: -1.0   # Eastern boundary
+    min_lat: 28.0   # Southern boundary
+    max_lat: 36.0   # Northern boundary
+  target_crs: "EPSG:4326"
+
+resolution:
+  # Target resolution in degrees (0.05° ≈ 5km at equator)
+  target_degree: 0.05
+  # For reference: native resolutions
+  solar_high_res: 0.0025    # 250m for GHI, DNI, DIF, GTI
+  solar_medium_res: 0.0083  # ~1km for PVOUT, TEMP
+  solar_low_res: 0.0333     # ~4km for OPTA
+
+solar_data:
+  base_url: "https://api.globalsolaratlas.info/download/World"
+  parameters:
+    - name: "GHI"
+      description: "Global Horizontal Irradiation"
+      unit: "kWh/m²"
+      filename: "World_GHI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+    - name: "DNI"
+      description: "Direct Normal Irradiation"
+      unit: "kWh/m²"
+      filename: "World_DNI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+    - name: "DIF"
+      description: "Diffuse Horizontal Irradiation"
+      unit: "kWh/m²"
+      filename: "World_DIF_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+    - name: "GTI"
+      description: "Global Irradiation on Optimal Tilt"
+      unit: "kWh/m²"
+      filename: "World_GTI_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+    - name: "PVOUT"
+      description: "Photovoltaic Power Potential"
+      unit: "kWh/kWp"
+      filename: "World_PVOUT_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+    - name: "OPTA"
+      description: "Optimal Tilt Angle"
+      unit: "degrees"
+      filename: "World_OPTA_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+    - name: "TEMP"
+      description: "Air Temperature at 2m"
+      unit: "°C"
+      filename: "World_TEMP_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+    - name: "ELE"
+      description: "Terrain Elevation"
+      unit: "m"
+      filename: "World_ELE_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+
+wind_data:
+  # Manual download required - see data/raw/wind/README.md
+  expected_files:
+    - pattern: "*wind_speed_100m*.tif"
+      description: "Mean wind speed at 100m height"
+      unit: "m/s"
+    - pattern: "*power_density_100m*.tif"
+      description: "Wind power density at 100m"
+      unit: "W/m²"
+    - pattern: "*capacity_factor_100m*.tif"
+      description: "Capacity factor at 100m"
+      unit: "fraction"
+
+download:
+  timeout: 300  # seconds
+  retries: 3
+  chunk_size: 8192  # bytes for streaming downloads
+  progress_update_interval: 1024 * 1024  # Update progress every 1MB
+
+paths:
+  raw: "data/raw"
+  interim: "data/interim"
+  processed: "data/processed"
+  solar_raw: "data/raw/solar"
+  wind_raw: "data/raw/wind"
+  population_raw: "data/raw/population"
+  infrastructure_raw: "data/raw/infrastructure"
+
+exclusion:
+  # Urban exclusion based on population density
+  urban_density_threshold: 1000  # people/km²
+  # Distance to grid penalties
+  max_grid_distance: 50000  # meters (50km)
+  grid_distance_penalty: "linear"  # or 'exponential'
+
+feature_table:
+  columns:
+    - lat
+    - lon
+    - GHI
+    - DNI
+    - DIF
+    - GTI
+    - PVOUT
+    - OPTA
+    - TEMP
+    - ELE
+    - wind_speed_100m
+    - power_density_100m
+    - capacity_factor_100m
+    - pop_density
+    - dist_to_grid
+    - urban_flag
+  output_format: "parquet"
+  compression: "zstd"
+
+scoring:
+  # Weights for final score calculation (Phase 3+)
+  solar_weight: 0.5
+  wind_weight: 0.5
+  # Penalty multipliers
+  urban_penalty: 0.0  # Exclude entirely (score = 0)
+  grid_distance_max_penalty: 0.5  # Reduce score by up to 50%
+
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  file: "spot.log"
