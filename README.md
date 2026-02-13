@@ -1,98 +1,33 @@
-# SPOT - Solar & Power Optimization Thingy
+# SPOT - Solar Place Optimization Thingy
 
-Geospatial renewable energy site selection for Morocco.
+Find the best places for solar and wind energy in Morocco.
 
-## 🚀 Quick Start
+## What is SPOT?
+SPOT identifies and ranks geographic locations best suited for solar and wind energy installations. It scores each location based on solar irradiance, wind speed, and proximity to infrastructure.
 
-### 1. Install Dependencies
+## Who is this for?
+- Renewable energy developers
+- Energy researchers
+- Policy makers planning clean energy transitions
 
+## How does it work?
+1. Download solar and wind data for your region
+2. Process and harmonize to consistent resolution
+3. Score locations based on resources + penalties
+4. Get ranked list of best sites
+
+## Quick Start
 ```bash
 pip install -e .
-```
-
-### 2. Setup Directories
-
-```bash
 python scripts/setup.py
-```
-
-### 3. Download Data (Phase 1)
-
-```bash
 python scripts/01_download_data.py
-```
-
-This downloads all solar data from Global Solar Atlas (~2GB).
-
-### 4. Download Wind Data (Manual)
-
-Follow instructions in `data/raw/wind/README.md`
-
-### 5. Preprocess Data (Phase 2)
-
-```bash
 python scripts/02_preprocess_data.py
+python scripts/03_calculate_scores.py
 ```
 
-This harmonizes all rasters to 0.05° resolution and creates a feature table.
+## Output
+- `data/processed/scored_features.parquet` - Full scored dataset
+- `data/processed/figures/` - Visualization plots
 
-## 📁 Project Structure
-
-```
-spot/
-├── src/
-│   ├── data/              # Download scripts
-│   ├── preprocessing/     # Harmonization and feature extraction
-│   └── utils/            # Utilities
-├── scripts/
-│   ├── 01_download_data.py      # Phase 1 entry point
-│   ├── 02_preprocess_data.py    # Phase 2 entry point
-│   └── setup.py                 # Directory setup
-├── data/
-│   ├── raw/              # Downloaded data
-│   ├── interim/          # Harmonized rasters
-│   └── processed/        # Feature tables
-├── config.yaml           # Configuration
-└── pyproject.toml       # Dependencies
-
-```
-
-## 🌍 Target Region
-
-**Morocco**: -13° to -1°W, 28° to 36°N
-
-## 📊 Data Sources
-
-- **Solar**: Global Solar Atlas (World Bank)
-- **Wind**: Global Wind Atlas (Manual download)
-- **Resolution**: Harmonized to 0.05° (~5km)
-
-## 🛠️ Development
-
-### Running Tests
-
-```bash
-pytest tests/
-```
-
-### Code Formatting
-
-```bash
-black src/ scripts/
-ruff check src/ scripts/
-```
-
-## 📝 License
-
-MIT License - See LICENSE file
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Submit a pull request
-
-## 📧 Contact
-
-For questions or issues, please open a GitHub issue.
+## Extending to other regions
+Edit `config.yaml` with your target coordinates and bounds.

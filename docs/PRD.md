@@ -2,7 +2,7 @@
 
 ## 🚀 **Product Summary**
 
-**Product Name:** SPOT (Solar & Power Optimization Thingy)
+**Product Name:** SPOT (Solar Place Optimization Thingy)
 **Goal:** Given a *target country or region*, identify and rank the *most suitable geographic locations* for renewable energy installations (solar and wind), with reasoning and visualization.
 
 **Industry:** Renewable Energy · Climate Tech · Geospatial Decision Support

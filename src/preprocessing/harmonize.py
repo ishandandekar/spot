@@ -39,6 +39,7 @@ class RasterHarmonizer:
         input_path: Path,
         output_path: Path | None = None,
         resampling_method: Resampling = Resampling.bilinear,
+        force: bool = False,
     ) -> Path:
         """Harmonize a single raster to target specifications.
 
@@ -46,12 +47,18 @@ class RasterHarmonizer:
             input_path: Path to input GeoTIFF
             output_path: Path for output GeoTIFF (default: auto-generated in interim_dir)
             resampling_method: Rasterio resampling method
+            force: If True, re-process even if harmonized file exists
 
         Returns:
             Path to harmonized raster
         """
         if output_path is None:
             output_path = self.interim_dir / f"{input_path.stem}_harmonized.tif"
+
+        # Check if already harmonized
+        if output_path.exists() and not force:
+            print(f"⏭️  Skipping {input_path.name} - harmonized file already exists")
+            return output_path
 
         print(f"🔄 Harmonizing {input_path.name}...")
 

@@ -44,15 +44,16 @@ solar_data:
     - name: "OPTA"
       description: "Optimal Tilt Angle"
       unit: "degrees"
-      filename: "World_OPTA_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+      # filename: "World_OPTA_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+      filename: "World_OPTA_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF.zip"
     - name: "TEMP"
       description: "Air Temperature at 2m"
       unit: "°C"
-      filename: "World_TEMP_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+      filename: "World_TEMP_GISdata_LTAy_GlobalSolarAtlas-v2_GEOTIFF.zip"
     - name: "ELE"
       description: "Terrain Elevation"
       unit: "m"
-      filename: "World_ELE_GISdata_LTAy_AvgDailyTotals_GlobalSolarAtlas-v2_GEOTIFF.zip"
+      filename: "World_ELE_GISdata_GlobalSolarAtlas-v2_GEOTIFF.zip"
 
 wind_data:
   # Manual download required - see data/raw/wind/README.md
@@ -111,12 +112,20 @@ feature_table:
   compression: "zstd"
 
 scoring:
-  # Weights for final score calculation (Phase 3+)
-  solar_weight: 0.5
-  wind_weight: 0.5
-  # Penalty multipliers
-  urban_penalty: 0.0  # Exclude entirely (score = 0)
-  grid_distance_max_penalty: 0.5  # Reduce score by up to 50%
+  # Main weights (must sum to 1.0)
+  solar_weight: 0.65
+  wind_weight: 0.35
+  # Solar sub-weights (must sum to 1.0)
+  weight_ghi: 0.35
+  weight_dni: 0.30
+  weight_pvout: 0.35
+  # Wind sub-weights (must sum to 1.0)
+  weight_wind_speed: 0.40
+  weight_power_density: 0.35
+  weight_capacity_factor: 0.25
+  # Grid distance penalty
+  grid_distance_max_penalty: 0.5  # Reduce score by up to 50% at max distance
+  grid_distance_threshold: 50000   # 50km - distance at which penalty is maxed
 
 logging:
   level: "INFO"
