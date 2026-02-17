@@ -173,7 +173,7 @@ def main():
     output_dir.mkdir(exist_ok=True)
 
     print(f"Loading data from {data_path}...")
-    df = pd.read_parquet(data_path, engine="fastparquet")
+    df = pd.read_parquet(data_path)
     print(f"Loaded {len(df)} scored locations")
 
     print("\nGenerating visualizations...")

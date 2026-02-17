@@ -30,14 +30,14 @@ def main():
         config = yaml.safe_load(f)
 
     print(f"Loading features from {features_path}...")
-    df = pd.read_parquet(features_path, engine="fastparquet")
+    df = pd.read_parquet(features_path)
     print(f"Loaded {len(df)} locations")
 
     print("Calculating scores...")
     scored_df = calculate_scores(df, config)
 
     print(f"Saving scored features to {output_path}...")
-    scored_df.to_parquet(output_path, engine="fastparquet", compression="zstd")
+    scored_df.to_parquet(output_path, compression="zstd")
 
     print("\n=== Top 10 Sites ===")
     print(
